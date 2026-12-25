@@ -1,7 +1,7 @@
 
 import { Router, Request, Response } from "express";
-import stripe from "./stripe";
-import prisma from "../lib/prisma";
+import stripe from "./stripe.js";
+import prisma from "../lib/prisma.js";
 import Stripe from "stripe";
 import express from 'express';
 
@@ -32,23 +32,46 @@ router.post(
 
     try {
       // Payment successful
-      if (event.type === "checkout.session.completed") {
+      if (
+        event.type === "checkout.session.completed" ||
+        event.type === "checkout.session.async_payment_succeeded"
+      ) {
         const session = event.data.object as Stripe.Checkout.Session;
 
         const paymentId = session.metadata?.paymentId;
 
         if (paymentId && session.payment_status === "paid") {
-          await prisma.payment.update({
-            where: {
-              id: paymentId,
-            },
-            data: {
-              status: "PAID",
-              stripePaymentIntentId:
-                typeof session.payment_intent === "string"
-                  ? session.payment_intent
-                  : undefined,
-            },
+          await prisma.$transaction(async (tx) => {
+            const payment = await tx.payment.findUniqueOrThrow({
+              where: { id: paymentId },
+            });
+
+            // Stripe can deliver the same event more than once
+            if (payment.status === "PAID" || payment.status === "REFUND_REQUIRED") {
+              return;
+            }
+
+            // Only one payment can flip isSold from false to true
+            const sold = await tx.dog.updateMany({
+              where: { id: payment.dogId, isSold: false },
+              data: { isSold: true },
+            });
+
+            if (sold.count === 0) {
+              console.error(
+                `Payment ${paymentId}: dog ${payment.dogId} is already sold or deleted, refund required`
+              );
+            }
+
+            await tx.payment.update({
+              where: { id: paymentId },
+              data: {
+                status: sold.count === 1 ? "PAID" : "REFUND_REQUIRED",
+                ...(typeof session.payment_intent === "string" && {
+                  stripePaymentIntentId: session.payment_intent,
+                }),
+              },
+            });
           });
         }
       }

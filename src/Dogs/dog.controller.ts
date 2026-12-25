@@ -1,5 +1,9 @@
-import { dogService } from "./dog.service";
+import { dogService } from "./dog.service.js";
 import { Request, Response } from "express";
+
+// Prisma error P2025: the record to update or delete does not exist
+const isNotFound = (error: unknown) =>
+  (error as { code?: string } | null)?.code === "P2025";
 
 
 
@@ -34,6 +38,12 @@ const getDogById = async (req: Request, res: Response) => {
   const id = req.params.id;
   try{
     const result = await dogService.getDogById(id as string);
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Dog not found",
+      });
+    }
     res.status(200).json({
       success: true,
       message: "Dog fetched successfully",
@@ -64,6 +74,12 @@ const deleteDog = async (req: Request, res: Response) => {
     });
 
   } catch (error) {
+    if (isNotFound(error)) {
+      return res.status(404).json({
+        success: false,
+        message: "Dog not found",
+      });
+    }
     console.error("Delete Dog Controller Error:", error);
 
     res.status(500).json({
@@ -85,6 +101,13 @@ const updateDog = async (req: Request, res: Response) => {
     });
 
   }catch(error){
+    if (isNotFound(error)) {
+      return res.status(404).json({
+        success: false,
+        message: "Dog not found",
+      });
+    }
+    console.error("Update Dog Controller Error:", error);
     res.status(500).json({
       success: false,
       message: "Failed to update dog",

@@ -1,5 +1,5 @@
-import prisma from "../lib/prisma";
-import stripe from "./stripe";
+import prisma from "../lib/prisma.js";
+import stripe from "./stripe.js";
 
 export const createCheckoutSession = async (req: any, res: any) => {
 
@@ -19,6 +19,13 @@ export const createCheckoutSession = async (req: any, res: any) => {
             return res.status(404).json({
                 success: false,
                 message: "Dog not found",
+            });
+        }
+
+        if(dog.isSold){
+            return res.status(409).json({
+                success: false,
+                message: "This dog is already sold",
             });
         }
 

@@ -3,14 +3,12 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import type { Request, Response } from "express";
-import { auth } from "./lib/auth";
+import { auth } from "./lib/auth.js";
 import { toNodeHandler } from "better-auth/node";
-import { dogRouter } from "./Dogs/dog.route";
-import { checkPermission } from "./middleware/permission";
-import {  loginLimiter, registerLimiter } from "./middleware/authLimit";
-import paymentRoute from "./config/payment.route";
-import { checkAuth } from "./middleware/checkAuth";
-import webhookRoute from "./config/webhook.route";
+import { dogRouter } from "./Dogs/dog.route.js";
+import {  loginLimiter, registerLimiter } from "./middleware/authLimit.js";
+import paymentRoute from "./config/payment.route.js";
+import webhookRoute from "./config/webhook.route.js";
 
 
 const app = express();
@@ -48,11 +46,8 @@ app.get("/", (req: Request, res: Response) => {
   res.send("Server is running");
 });
 
-app.use("/api", dogRouter);
-
-
-// delete dog
-app.use("/api/dogs", checkPermission, dogRouter);
+// Dogs: public reads, admin-only writes (see dog.route.ts)
+app.use("/api/dogs", dogRouter);
 
 
 // payment 

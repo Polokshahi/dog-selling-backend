@@ -1,7 +1,7 @@
 
 
 import { Request, Response, NextFunction } from 'express';
-import { auth } from '../lib/auth';
+import { auth } from '../lib/auth.js';
 export const checkPermission = async (req: Request, res: Response, next: NextFunction) =>{
 
 
@@ -37,7 +37,11 @@ try{
 
 
 }catch(err){
-    console.log(err)
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: "Authorization failed",
+    });
 }
     
 

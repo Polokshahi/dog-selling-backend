@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import prisma from "./prisma";
+import prisma from "./prisma.js";
 
 
 export const auth = betterAuth({
@@ -20,6 +20,7 @@ export const auth = betterAuth({
                 type: "string",
                 defaultValue: "user",
                 required: false,
+                input: false, // users must not be able to set their own role
             }
         }
 

@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { createCheckoutSession } from "./payment.controller";
-import { checkAuth } from "../middleware/checkAuth";
+import { createCheckoutSession } from "./payment.controller.js";
+import { checkAuth } from "../middleware/checkAuth.js";
 
 const router = Router();
 

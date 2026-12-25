@@ -1,4 +1,4 @@
-import prisma from "../lib/prisma";
+import prisma from "../lib/prisma.js";
 
 type DogPayload = {
     name: string;
@@ -80,18 +80,14 @@ const deleteDog = async (id: string) => {
 
 
 const updateDog = async (id: string, data: DogPayload) => {
-    try{
-        const result = await prisma.dog.update({
-        where:{
+    const result = await prisma.dog.update({
+        where: {
             id: id
         },
         data: data
     })
 
     return result
-    }catch(error){
-        console.log(error);
-    }
 }
 
 
